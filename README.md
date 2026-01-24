@@ -8,6 +8,8 @@ A lightweight, browser-based design tool built to replicate core Figma functiona
 The goal was to implement essential Figma features—such as object manipulation, canvas interaction, and property editing—using only **HTML5, CSS3, and JavaScript**.
 
 ## Screenshot
+<img width="1865" height="850" alt="image" src="https://github.com/user-attachments/assets/80bdfdeb-93b0-41a9-9be1-03057080ab9f" />
+
 <img width="1852" height="900" alt="image" src="https://github.com/user-attachments/assets/b47a136a-c4cb-4440-8812-d0e813f9dec6" />
 
 ## ✨ Key Features
