@@ -1,72 +1,123 @@
 * {
   box-sizing: border-box;
-  font-family: Arial, sans-serif;
+  font-family: Inter, Arial, sans-serif;
 }
 
 body {
   margin: 0;
+  background: #f4efe9;
+  color: #2f2a25;
 }
 
 .uparWalaBar {
-  padding: 8px;
-  border-bottom: 1px solid #ccc;
-  background: #f2f2f2;
+  padding: 10px 14px;
+  border-bottom: 1px solid #d6ccc2;
+  background: #ede6dd;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.uparWalaBar button {
+  padding: 6px 12px;
+  font-size: 13px;
+  background: #f7f2ec;
+  border: 1px solid #cbbfb3;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.uparWalaBar button:hover {
+  background: #efe7de;
 }
 
 .pooraEditor {
   display: flex;
-  height: calc(100vh - 40px);
+  height: calc(100vh - 52px);
 }
 
 .layerSide {
-  width: 200px;
-  border-right: 1px solid #ccc;
-  padding: 8px;
+  width: 220px;
+  border-right: 1px solid #d6ccc2;
+  padding: 10px;
+  background: #f8f3ee;
+}
+
+.layerSide h4 {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .layerItem {
-  border: 1px solid #ddd;
-  padding: 4px;
+  border: 1px solid #d8cec4;
+  padding: 6px;
   margin-bottom: 6px;
   font-size: 13px;
+  background: #fffaf6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 4px;
+}
+
+.layerItem:hover {
+  background: #f1e9df;
 }
 
 .layerItem button {
   font-size: 11px;
-  margin-left: 4px;
+  padding: 2px 6px;
+  background: #ede6dd;
+  border: 1px solid #cbbfb3;
+  cursor: pointer;
+  border-radius: 3px;
 }
 
 .canvasSide {
   flex: 1;
-  background: #e5e5e5;
+  background: #e8dfd6;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
 #canvasArea {
-  width: 800px;
-  height: 500px;
-  background: white;
-  border: 1px solid #999;
+  width: 820px;
+  height: 520px;
+  background: #ffffff;
+  border: 1px solid #bfb4a8;
   position: relative;
   overflow: hidden;
 }
 
 .propertySide {
-  width: 220px;
-  border-left: 1px solid #ccc;
-  padding: 8px;
+  width: 240px;
+  border-left: 1px solid #d6ccc2;
+  padding: 10px;
+  background: #f8f3ee;
+}
+
+.propertySide h4 {
+  margin: 4px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .propertySide label {
   display: block;
   font-size: 12px;
-  margin-top: 8px;
+  margin-top: 10px;
+  margin-bottom: 4px;
+  color: #5c5248;
 }
 
 .propertySide input {
   width: 100%;
+  padding: 5px;
+  border: 1px solid #cbbfb3;
+  border-radius: 4px;
+  background: #fffaf6;
 }
 
 .designItem {
@@ -74,15 +125,19 @@ body {
 }
 
 .selected {
-  outline: 2px solid blue;
+  outline: 2px solid #8b5e3c;
 }
 
 .resizeHandle {
   width: 8px;
   height: 8px;
-  background: white;
-  border: 1px solid black;
+  background: #ffffff;
+  border: 1px solid #8b5e3c;
   position: absolute;
+}
+
+.resizeHandle:hover {
+  background: #8b5e3c;
 }
 
 .br {
@@ -109,13 +164,13 @@ body {
 .rotateHandle {
   width: 12px;
   height: 12px;
-  background: #18a0fb;
+  background: #c0392b;
   border-radius: 50%;
   position: absolute;
-  top: -25px;
+  top: -26px;
   left: calc(50% - 6px);
   cursor: grab;
-  border: 1px solid white;
+  border: 1px solid #ffffff;
 }
 
 .rotateHandle::after {
@@ -125,5 +180,5 @@ body {
   left: 5.5px;
   width: 1px;
   height: 12px;
-  background: #18a0fb;
+  background: #c0392b;
 }
