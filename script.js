@@ -20,9 +20,7 @@ var idCounter = 0;
 
 function addElement(type) {
   var el = document.createElement("div");
-  el.id = "elem_" + idCounter;
-  idCounter++;
-
+  el.id = "elem_" + idCounter++;
   el.className = "designItem";
   el.style.left = "50px";
   el.style.top = "50px";
@@ -36,7 +34,7 @@ function addElement(type) {
   }
 
   if (type === "text") {
-    el.innerText = "Text Box";
+    el.innerText = "Text";
     el.style.width = "100px";
     el.style.height = "40px";
     el.style.display = "flex";
@@ -52,18 +50,12 @@ function addElement(type) {
   }
 
   canvasArea.appendChild(el);
-
-  allElements.push({
-    id: el.id,
-    type: type,
-    zIndex: parseInt(el.style.zIndex),
-    rotate: 0,
-  });
+  allElements.push(el);
 
   el.onmousedown = function (e) {
     e.stopPropagation();
     selectElement(el);
-    dragStart(e, el);
+    startDrag(e, el);
   };
 
   refreshLayers();
@@ -72,73 +64,51 @@ function addElement(type) {
 function selectElement(el) {
   if (selectedAreaItem) {
     selectedAreaItem.classList.remove("selected");
-    var oldHandles = selectedAreaItem.querySelectorAll(
-      ".resizeHandle,.rotateHandle",
-    );
-    oldHandles.forEach((h) => h.remove());
+    selectedAreaItem
+      .querySelectorAll(".resizeHandle,.rotateHandle")
+      .forEach((h) => h.remove());
   }
 
   selectedAreaItem = el;
   el.classList.add("selected");
-
   addHandles(el);
   updateProps(el);
-  refreshLayers();
 }
 
-canvasArea.onmousedown = function (e) {
-  if (e.target === canvasArea && selectedAreaItem) {
-    selectedAreaItem.classList.remove("selected");
-    var h = selectedAreaItem.querySelectorAll(".resizeHandle,.rotateHandle");
-    h.forEach((x) => x.remove());
-    selectedAreaItem = null;
-    refreshLayers();
-  }
-};
-
-function dragStart(e, el) {
+function startDrag(e, el) {
   var sx = e.clientX;
   var sy = e.clientY;
-  var startL = el.offsetLeft;
-  var startT = el.offsetTop;
+  var sl = el.offsetLeft;
+  var st = el.offsetTop;
 
   document.onmousemove = function (ev) {
-    var nx = startL + (ev.clientX - sx);
-    var ny = startT + (ev.clientY - sy);
+    var x = sl + (ev.clientX - sx);
+    var y = st + (ev.clientY - sy);
 
-    if (nx < 0) nx = 0;
-    if (ny < 0) ny = 0;
-    if (nx > canvasArea.clientWidth - el.offsetWidth) {
-      nx = canvasArea.clientWidth - el.offsetWidth;
-    }
-    if (ny > canvasArea.clientHeight - el.offsetHeight) {
-      ny = canvasArea.clientHeight - el.offsetHeight;
-    }
+    x = Math.max(0, Math.min(x, canvasArea.clientWidth - el.offsetWidth));
+    y = Math.max(0, Math.min(y, canvasArea.clientHeight - el.offsetHeight));
 
-    el.style.left = nx + "px";
-    el.style.top = ny + "px";
+    el.style.left = x + "px";
+    el.style.top = y + "px";
   };
 
   document.onmouseup = function () {
     document.onmousemove = null;
     document.onmouseup = null;
-    saveToLocal();
   };
 }
 
 function addHandles(el) {
-  var corners = ["tl", "tr", "bl", "br"];
-
-  for (var i = 0; i < corners.length; i++) {
+  ["tl", "tr", "bl", "br"].forEach((pos) => {
     var h = document.createElement("div");
-    h.className = "resizeHandle " + corners[i];
+    h.className = "resizeHandle " + pos;
     el.appendChild(h);
 
     h.onmousedown = function (e) {
       e.stopPropagation();
-      resizeStart(e, el, this.classList[1]);
+      startResize(e, el, pos);
     };
-  }
+  });
 
   var r = document.createElement("div");
   r.className = "rotateHandle";
@@ -146,11 +116,11 @@ function addHandles(el) {
 
   r.onmousedown = function (e) {
     e.stopPropagation();
-    rotateStart(e, el);
+    startRotate(e, el);
   };
 }
 
-function resizeStart(e, el, pos) {
+function startResize(e, el, pos) {
   var sw = el.offsetWidth;
   var sh = el.offsetHeight;
   var sx = e.clientX;
@@ -166,119 +136,36 @@ function resizeStart(e, el, pos) {
       el.style.width = Math.max(20, sw + dx) + "px";
       el.style.height = Math.max(20, sh + dy) + "px";
     }
-
-    if (pos === "bl") {
-      el.style.width = Math.max(20, sw - dx) + "px";
-      el.style.left = sl + dx + "px";
-      el.style.height = Math.max(20, sh + dy) + "px";
-    }
-
-    if (pos === "tr") {
-      el.style.height = Math.max(20, sh - dy) + "px";
-      el.style.top = st + dy + "px";
-      el.style.width = Math.max(20, sw + dx) + "px";
-    }
-
     if (pos === "tl") {
       el.style.width = Math.max(20, sw - dx) + "px";
       el.style.height = Math.max(20, sh - dy) + "px";
       el.style.left = sl + dx + "px";
       el.style.top = st + dy + "px";
     }
-
-    updateProps(el);
   };
 
   document.onmouseup = function () {
     document.onmousemove = null;
     document.onmouseup = null;
-    saveToLocal();
   };
 }
 
-function rotateStart(e, el) {
+function startRotate(e, el) {
   var rect = el.getBoundingClientRect();
   var cx = rect.left + rect.width / 2;
   var cy = rect.top + rect.height / 2;
 
   document.onmousemove = function (ev) {
-    var angle =
-      (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90;
-
-    angle = Math.round(angle);
-    el.dataset.rotate = angle;
-    el.style.transform = "rotate(" + angle + "deg)";
-    propRotate.value = angle;
+    var angle = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI;
+    el.dataset.rotate = Math.round(angle);
+    el.style.transform = "rotate(" + el.dataset.rotate + "deg)";
+    propRotate.value = el.dataset.rotate;
   };
 
   document.onmouseup = function () {
     document.onmousemove = null;
     document.onmouseup = null;
-    saveToLocal();
   };
-}
-
-function refreshLayers() {
-  layerList.innerHTML = "";
-
-  allElements.sort(function (a, b) {
-    return b.zIndex - a.zIndex;
-  });
-
-  for (var i = 0; i < allElements.length; i++) {
-    var obj = allElements[i];
-    var li = document.createElement("li");
-    li.className = "layerItem";
-    li.innerText = obj.id;
-
-    if (selectedAreaItem && selectedAreaItem.id === obj.id) {
-      li.style.background = "#e8f4ff";
-    }
-
-    li.onclick = function () {
-      selectElement(document.getElementById(this.innerText));
-    };
-
-    var up = document.createElement("button");
-    up.innerText = "↑";
-    up.onclick = (function (index) {
-      return function (e) {
-        e.stopPropagation();
-        moveLayer(index, -1);
-      };
-    })(i);
-
-    var down = document.createElement("button");
-    down.innerText = "↓";
-    down.onclick = (function (index) {
-      return function (e) {
-        e.stopPropagation();
-        moveLayer(index, 1);
-      };
-    })(i);
-
-    li.appendChild(up);
-    li.appendChild(down);
-    layerList.appendChild(li);
-  }
-}
-
-function moveLayer(index, dir) {
-  var target = index + dir;
-  if (target < 0 || target >= allElements.length) return;
-
-  var temp = allElements[index];
-  allElements[index] = allElements[target];
-  allElements[target] = temp;
-
-  for (var i = 0; i < allElements.length; i++) {
-    var z = allElements.length - i;
-    allElements[i].zIndex = z;
-    document.getElementById(allElements[i].id).style.zIndex = z;
-  }
-
-  refreshLayers();
-  saveToLocal();
 }
 
 function updateProps(el) {
@@ -289,153 +176,83 @@ function updateProps(el) {
   propRotate.value = el.dataset.rotate || 0;
 }
 
-propWidth.oninput = function () {
-  if (selectedAreaItem) selectedAreaItem.style.width = this.value + "px";
-};
-
-propHeight.oninput = function () {
-  if (selectedAreaItem) selectedAreaItem.style.height = this.value + "px";
-};
-
-propBg.oninput = function () {
-  if (selectedAreaItem) selectedAreaItem.style.background = this.value;
-};
-
-propText.oninput = function () {
-  if (selectedAreaItem) selectedAreaItem.innerText = this.value;
-};
-
-propRotate.oninput = function () {
+propWidth.oninput = () =>
+  selectedAreaItem && (selectedAreaItem.style.width = propWidth.value + "px");
+propHeight.oninput = () =>
+  selectedAreaItem && (selectedAreaItem.style.height = propHeight.value + "px");
+propBg.oninput = () =>
+  selectedAreaItem && (selectedAreaItem.style.background = propBg.value);
+propText.oninput = () =>
+  selectedAreaItem && (selectedAreaItem.innerText = propText.value);
+propRotate.oninput = () => {
   if (!selectedAreaItem) return;
-  selectedAreaItem.dataset.rotate = this.value;
-  selectedAreaItem.style.transform = "rotate(" + this.value + "deg)";
-  saveToLocal();
+  selectedAreaItem.dataset.rotate = propRotate.value;
+  selectedAreaItem.style.transform = "rotate(" + propRotate.value + "deg)";
 };
 
-document.onkeydown = function (e) {
-  if (!selectedAreaItem) return;
+function refreshLayers() {
+  layerList.innerHTML = "";
 
-  var x = selectedAreaItem.offsetLeft;
-  var y = selectedAreaItem.offsetTop;
-  var step = 5;
+  allElements.sort(function (a, b) {
+    return b.style.zIndex - a.style.zIndex;
+  });
 
-  if (e.key === "Delete") {
-    var id = selectedAreaItem.id;
-    selectedAreaItem.remove();
-    allElements = allElements.filter((o) => o.id !== id);
-    selectedAreaItem = null;
-    refreshLayers();
-    saveToLocal();
-    return;
-  }
+  for (let i = 0; i < allElements.length; i++) {
+    let el = allElements[i];
 
-  if (e.key === "ArrowLeft") x -= step;
-  if (e.key === "ArrowRight") x += step;
-  if (e.key === "ArrowUp") y -= step;
-  if (e.key === "ArrowDown") y += step;
+    let li = document.createElement("li");
+    li.className = "layerItem";
+    li.innerText = el.id;
 
-  if (x < 0) x = 0;
-  if (y < 0) y = 0;
-  if (x > canvasArea.clientWidth - selectedAreaItem.offsetWidth) {
-    x = canvasArea.clientWidth - selectedAreaItem.offsetWidth;
-  }
-  if (y > canvasArea.clientHeight - selectedAreaItem.offsetHeight) {
-    y = canvasArea.clientHeight - selectedAreaItem.offsetHeight;
-  }
-
-  selectedAreaItem.style.left = x + "px";
-  selectedAreaItem.style.top = y + "px";
-  saveToLocal();
-};
-
-function saveToLocal() {
-  var data = [];
-
-  var items = document.querySelectorAll(".designItem");
-  for (var i = 0; i < items.length; i++) {
-    var el = items[i];
-    data.push({
-      id: el.id,
-      type:
-        el.style.borderRadius === "50%"
-          ? "circle"
-          : el.innerText
-            ? "text"
-            : "rect",
-      x: el.offsetLeft,
-      y: el.offsetTop,
-      width: el.offsetWidth,
-      height: el.offsetHeight,
-      rotate: el.dataset.rotate || 0,
-      zIndex: parseInt(el.style.zIndex),
-      text: el.innerText || "",
-      bg: el.style.background || "",
-      radius: el.style.borderRadius || "0px",
-    });
-  }
-
-  localStorage.setItem("figmaCloneData", JSON.stringify(data));
-}
-
-function loadFromLocal() {
-  var saved = localStorage.getItem("figmaCloneData");
-  if (!saved) return;
-
-  var data = JSON.parse(saved);
-  canvasArea.innerHTML = "";
-  allElements = [];
-  idCounter = 0;
-
-  for (var i = 0; i < data.length; i++) {
-    var obj = data[i];
-    var el = document.createElement("div");
-
-    el.id = obj.id;
-    el.className = "designItem";
-    el.style.left = obj.x + "px";
-    el.style.top = obj.y + "px";
-    el.style.width = obj.width + "px";
-    el.style.height = obj.height + "px";
-    el.style.background = obj.bg;
-    el.style.borderRadius = obj.radius;
-    el.style.zIndex = obj.zIndex;
-    el.dataset.rotate = obj.rotate;
-    el.style.transform = "rotate(" + obj.rotate + "deg)";
-
-    if (obj.text) {
-      el.innerText = obj.text;
-      el.style.display = "flex";
-      el.style.alignItems = "center";
-      el.style.justifyContent = "center";
+    if (selectedAreaItem === el) {
+      li.style.background = "#e8f4ff";
     }
 
-    el.onmousedown = function (e) {
-      e.stopPropagation();
-      selectElement(this);
-      dragStart(e, this);
+    li.onclick = function () {
+      selectElement(el);
     };
 
-    canvasArea.appendChild(el);
+    let upBtn = document.createElement("button");
+    upBtn.innerText = "↑";
+    upBtn.onclick = function (e) {
+      e.stopPropagation();
+      moveLayer(el, "up");
+    };
 
-    allElements.push({
-      id: obj.id,
-      type: obj.type,
-      zIndex: obj.zIndex,
-      rotate: obj.rotate,
-    });
+    let downBtn = document.createElement("button");
+    downBtn.innerText = "↓";
+    downBtn.onclick = function (e) {
+      e.stopPropagation();
+      moveLayer(el, "down");
+    };
 
-    idCounter++;
+    li.appendChild(upBtn);
+    li.appendChild(downBtn);
+    layerList.appendChild(li);
+  }
+}
+
+function moveLayer(el, direction) {
+  let currentZ = parseInt(el.style.zIndex);
+
+  let targetZ = direction === "up" ? currentZ + 1 : currentZ - 1;
+
+  if (targetZ < 1) return;
+
+  for (let i = 0; i < allElements.length; i++) {
+    let other = allElements[i];
+    if (parseInt(other.style.zIndex) === targetZ) {
+      other.style.zIndex = currentZ;
+      break;
+    }
   }
 
+  el.style.zIndex = targetZ;
   refreshLayers();
 }
 
-loadFromLocal();
-
-/* export */
-
 jsonExportBtn.onclick = function () {
-  download("design.json", JSON.stringify(allElements, null, 2));
+  download("design.json", JSON.stringify(canvasArea.innerHTML));
 };
 
 htmlExportBtn.onclick = function () {
@@ -449,14 +266,23 @@ function download(name, content) {
   a.click();
 }
 
-rectBtn.onclick = function () {
-  addElement("rect");
-};
+rectBtn.onclick = () => addElement("rect");
+textBtn.onclick = () => addElement("text");
+circleBtn.onclick = () => addElement("circle");
 
-textBtn.onclick = function () {
-  addElement("text");
-};
+var matDabaoBtn = document.getElementById("matDabaoBtn");
+var batMusic = document.getElementById("batMusic");
 
-circleBtn.onclick = function () {
-  addElement("circle");
+batMusic.pause();
+batMusic.currentTime = 0;
+
+matDabaoBtn.onclick = function () {
+  if (batMusic.paused) {
+    batMusic.play();
+    matDabaoBtn.innerText = "Bas Kar Bhai";
+  } else {
+    batMusic.pause();
+    batMusic.currentTime = 0;
+    matDabaoBtn.innerText = "Mat Dabao";
+  }
 };
